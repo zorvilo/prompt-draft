@@ -70,6 +70,14 @@ try {
     }
     assert.ok(html.includes("测试草稿"), `${path} keeps the shared sidebar`);
     if (path === "/") {
+      assert.ok(
+        html.includes("选择稿件"),
+        "narrow layouts can switch between source and result",
+      );
+      assert.ok(
+        html.includes("收起侧栏"),
+        "wide layouts can collapse the sidebar",
+      );
       store.data.shortcuts = {
         ...defaultShortcuts,
         newline: "Ctrl+Enter",

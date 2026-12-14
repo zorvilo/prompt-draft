@@ -16,14 +16,14 @@
         v-if="!messages.length && !request?.userMessage"
         class="chat-introduction"
       >
-        <img :src="appIcon" alt="词稿" />
+        <MessagesSquare :size="36" :stroke-width="1.5" aria-hidden="true" />
         <h2>
           {{ draft.result ? "从当前稿继续聊" : "你想写一份什么提示词？" }}
         </h2>
         <p>
           {{
             draft.result
-              ? "说说哪里不满意，也可以先讨论修改方向。"
+              ? "可以直接说「再简短一点」或「加一个例子」。"
               : "写下需求，或先聊聊你想达到的效果。"
           }}
         </p>
@@ -76,52 +76,70 @@
           <div v-if="entry.role === 'user'" class="conversation-user-actions">
             <time
               :datetime="new Date(entry.created).toISOString()"
-              :title="new Date(entry.created).toLocaleString('zh-CN')"
+              :aria-label="new Date(entry.created).toLocaleString('zh-CN')"
               >{{ messageTime(entry.created) }}</time
             >
-            <n-button
-              size="tiny"
-              quaternary
-              aria-label="复制消息"
-              title="复制消息"
-              @click="emit('copy', entry.displayContent ?? entry.content)"
-              ><template #icon><Copy :size="15" aria-hidden="true" /></template
-            ></n-button>
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  size="small"
+                  quaternary
+                  aria-label="复制消息"
+                  @click="emit('copy', entry.displayContent ?? entry.content)"
+                  ><template #icon
+                    ><Copy
+                      :size="15"
+                      aria-hidden="true" /></template></n-button></template
+              >复制消息</AppTooltip
+            >
           </div>
           <div
             v-if="entry.role === 'assistant'"
             class="conversation-entry-actions"
           >
-            <n-button
-              size="tiny"
-              quaternary
-              aria-label="复制回复"
-              title="复制回复"
-              @click="emit('copy', entry.content)"
-              ><template #icon><Copy :size="15" aria-hidden="true" /></template
-            ></n-button>
-            <n-button
-              size="tiny"
-              quaternary
-              aria-label="下载回复"
-              title="下载回复"
-              @click="emit('download', entry.content)"
-              ><template #icon
-                ><Download :size="15" aria-hidden="true" /></template
-            ></n-button>
-            <n-button
-              size="tiny"
-              quaternary
-              aria-label="放大查看回复"
-              title="放大查看回复"
-              @click="expandedReply = entry.content"
-              ><template #icon
-                ><Maximize2 :size="15" aria-hidden="true" /></template
-            ></n-button>
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  size="small"
+                  quaternary
+                  aria-label="复制回复"
+                  @click="emit('copy', entry.content)"
+                  ><template #icon
+                    ><Copy
+                      :size="15"
+                      aria-hidden="true" /></template></n-button></template
+              >复制回复</AppTooltip
+            >
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  size="small"
+                  quaternary
+                  aria-label="下载回复"
+                  @click="emit('download', entry.content)"
+                  ><template #icon
+                    ><Download
+                      :size="15"
+                      aria-hidden="true" /></template></n-button></template
+              >下载回复</AppTooltip
+            >
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  size="small"
+                  quaternary
+                  aria-label="放大查看回复"
+                  @click="expandedReply = entry.content"
+                  ><template #icon
+                    ><Maximize2
+                      :size="15"
+                      aria-hidden="true" /></template></n-button></template
+              >放大查看回复</AppTooltip
+            >
             <time
               class="conversation-message-time"
               :datetime="new Date(entry.created).toISOString()"
-              :title="new Date(entry.created).toLocaleString('zh-CN')"
+              :aria-label="new Date(entry.created).toLocaleString('zh-CN')"
               >{{ messageTime(entry.created) }}</time
             >
             <span class="conversation-word-count"
@@ -191,10 +209,11 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import type { Draft } from "@/api/desktop";
 import { renderMarkdown } from "@/utils/markdown";
 import { chatNotices } from "@/utils/workspace/chatNotices";
-import { Copy, Download, Maximize2 } from "lucide-vue-next";
+import { Copy, Download, Maximize2, MessagesSquare } from "lucide-vue-next";
 import { NButton, NModal } from "naive-ui";
 import { computed, ref, type ComponentPublicInstance } from "vue";
 import appIcon from "../../../../src-tauri/icons/icon.png";

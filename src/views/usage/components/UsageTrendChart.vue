@@ -103,8 +103,8 @@ const option = computed<EChartsOption>(() => ({
     axisLine: { show: false },
     axisTick: { show: false },
     axisLabel: {
-      color: theme.value.textColor3,
-      fontSize: 11,
+      color: theme.value.textColor2,
+      fontSize: 12,
       hideOverlap: true,
     },
   },
@@ -116,8 +116,8 @@ const option = computed<EChartsOption>(() => ({
       props.metric === "count" || props.metric === "tokens" ? 1 : undefined,
     splitNumber: 2,
     axisLabel: {
-      color: theme.value.textColor3,
-      fontSize: 11,
+      color: theme.value.textColor2,
+      fontSize: 12,
       formatter: (value) => props.formatValue(value),
     },
     splitLine: { lineStyle: { color: theme.value.borderColor } },
@@ -129,8 +129,11 @@ const option = computed<EChartsOption>(() => ({
       name: props.label,
       data: props.points.map((point) => point.value),
       barMaxWidth: 36,
-      itemStyle: { color: "#7895b2", borderRadius: [3, 3, 0, 0] },
-      emphasis: { itemStyle: { color: "#567b9f" } },
+      itemStyle: {
+        color: theme.value.primaryColor,
+        borderRadius: [3, 3, 0, 0],
+      },
+      emphasis: { itemStyle: { color: theme.value.primaryColorHover } },
     },
   ],
 }));

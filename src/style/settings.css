@@ -11,8 +11,8 @@
 }
 .preferences-body {
   display: grid;
-  gap: 28px;
-  padding: 24px 0 12px;
+  gap: 22px;
+  padding: var(--space) 0 12px;
 }
 .settings .preference-group {
   padding: 0;
@@ -25,7 +25,7 @@
 }
 .preference-card {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
   background: var(--paper);
   overflow: hidden;
 }
@@ -51,7 +51,7 @@
 .settings .preference-row p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--caption);
   line-height: 1.65;
 }
 .preference-row > .n-button,
@@ -60,16 +60,19 @@
 }
 .shortcut-keys {
   display: inline-flex;
-  gap: 5px;
+  align-items: center;
+  gap: 4px;
 }
 .shortcut-keys kbd {
   min-width: 26px;
   padding: 2px 7px;
-  text-align: left;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 500;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--rail);
-  font-size: 12px;
+  font-size: var(--caption);
 }
 .workspace-summary {
   color: var(--muted);
@@ -91,7 +94,7 @@
 }
 .settings .backup-scope p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--caption);
   line-height: 1.7;
 }
 .backup-scope strong {
@@ -149,22 +152,11 @@
   flex-wrap: wrap;
 }
 .shortcut-recorder.n-button {
-  min-width: 124px;
+  min-width: 156px;
   height: 34px;
 }
 .shortcut-recorder.is-recording {
   box-shadow: 0 0 0 2px var(--accent);
-}
-.shortcut-recorder .shortcut-keys kbd {
-  background: transparent;
-  border: 0;
-  padding: 0 2px;
-  min-width: 0;
-}
-.shortcut-recorder .shortcut-keys kbd + kbd::before {
-  content: "+";
-  margin-right: 7px;
-  color: var(--muted);
 }
 .shortcut-setting + .shortcut-setting {
   border-top: 1px solid var(--line);
@@ -262,7 +254,7 @@
   )::-webkit-scrollbar-thumb:hover {
   background: var(
     --scroll-thumb-hover,
-    color-mix(in srgb, var(--scroll-thumb) 70%, var(--accent))
+    color-mix(in srgb, var(--scroll-thumb) 70%, var(--ink))
   );
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -299,10 +291,12 @@
 .template-category-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9rem;
+  background: var(--paper);
+  overflow: hidden;
   align-items: center;
   gap: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
   min-width: 0;
 }
 .template-category-row .template-category {
@@ -340,7 +334,7 @@
   border-radius: 4px;
   background: var(--rail);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--caption);
 }
 
 .builtin-template-label {
@@ -350,7 +344,7 @@
   border-radius: 4px;
   background: var(--rail);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   vertical-align: middle;
 }
@@ -417,8 +411,8 @@
 .result-preview blockquote {
   margin: 18px 0;
   padding: 10px 16px;
-  border-left: 3px solid var(--accent);
-  background: var(--canvas);
+  border-left: 3px solid var(--line);
+  background: var(--hover);
   color: var(--ink);
 }
 .result-preview blockquote > :last-child {
@@ -471,7 +465,7 @@
 .draft-menu-project {
   padding: 6px 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--caption);
   overflow-wrap: anywhere;
   max-width: 280px;
 }
@@ -490,8 +484,8 @@
 }
 .draft-menu-shortcut {
   color: var(--n-option-text-color);
-  opacity: 0.55;
-  font-size: 12px;
+  opacity: 0.84;
+  font-size: var(--caption);
   font-weight: 400;
 }
 
@@ -507,7 +501,7 @@
   padding-inline: max(24px, calc((100% - 860px) / 2));
 }
 .draft-surface {
-  padding-bottom: 0;
+  padding-block: 14px 0;
   overflow: auto;
 }
 .modification-composer .n-input .n-input__placeholder {
@@ -517,10 +511,11 @@
 .template-menu-trigger .n-button__content {
   display: flex;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--caption);
 }
 .template-menu-trigger .n-button__content > span {
   max-width: 150px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -540,7 +535,7 @@
 }
 .settings .privacy-section {
   min-width: 0;
-  padding: 24px;
+  padding: var(--space);
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
@@ -549,7 +544,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--accent);
+  color: var(--ink);
 }
 .privacy-title h3 {
   margin: 0;
@@ -574,7 +569,7 @@
   margin: 20px 0 0;
   padding-top: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--caption);
 }
 @media (max-width: 900px) {
   .privacy-panel {
@@ -586,9 +581,16 @@
 }
 
 .shortcut-recorder.n-button {
-  min-width: 164px;
+  max-width: 100%;
   border-radius: 7px;
 }
 .shortcut-recorder.has-error {
   box-shadow: 0 0 0 2px var(--removed-ink);
+}
+.preferences-tabs .n-tabs-rail {
+  background-color: var(--rail);
+}
+.preferences-tabs .n-tabs-tab.n-tabs-tab--active {
+  color: var(--ink);
+  font-weight: 600;
 }

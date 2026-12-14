@@ -34,39 +34,34 @@
       @cancel="cancel()"
     >
       <template #heading>
-        <button
-          type="button"
-          class="draft-heading"
-          aria-haspopup="menu"
-          :aria-expanded="
-            draftMenuOpen &&
-            draftMenu?.kind === 'title' &&
-            draftMenu.id === draft.id
-          "
-          @click.stop="openTitleMenu"
-        >
-          <n-tooltip
-            v-if="draftProject"
-            trigger="hover"
-            :style="{ maxWidth: '300px' }"
-          >
-            <template #trigger>
+        <AppTooltip multiline
+          ><template #trigger
+            ><button
+              type="button"
+              class="draft-heading"
+              aria-haspopup="menu"
+              :aria-expanded="
+                draftMenuOpen &&
+                draftMenu?.kind === 'title' &&
+                draftMenu.id === draft.id
+              "
+              @click.stop="openTitleMenu"
+            >
               <span
+                v-if="draftProject"
                 class="draft-project-icon"
                 :aria-label="'所属项目：' + draftProject.name"
-              >
-                <Folder :size="18" aria-hidden="true" />
-              </span>
-            </template>
-            所属项目：{{ draftProject.name }}
-          </n-tooltip>
-          <span class="draft-title">{{ draft.title || "未命名草稿" }}</span>
-          <ChevronDown
-            :size="16"
-            class="draft-title-chevron"
-            aria-hidden="true"
-          />
-        </button>
+                ><Folder :size="18" aria-hidden="true"
+              /></span>
+              <span class="draft-title">{{ draft.title || "未命名草稿" }}</span>
+              <ChevronDown
+                :size="16"
+                class="draft-title-chevron"
+                aria-hidden="true"
+              /></button></template
+          ><template v-if="draftProject">{{ draftProject.name }} · </template
+          >{{ draft.title || "未命名草稿" }}</AppTooltip
+        >
       </template>
       <template #template
         ><n-dropdown
@@ -97,28 +92,32 @@
         </n-dropdown>
       </template>
       <template #actions
-        ><n-dropdown
-          trigger="click"
-          :options="[
-            { label: '导出 Markdown', key: 'md' },
-            { label: '导出纯文本', key: 'txt' },
-          ]"
-          @select="
-            (key) =>
-              exportFile(String(key)).catch((error) =>
-                message.error(errorMessage(error)),
-              )
-          "
-        >
-          <n-button
-            quaternary
-            :disabled="!draft.result.trim()"
-            size="small"
-            title="导出优化稿"
-            aria-label="导出当前稿"
-            ><template #icon><Download aria-hidden="true" /></template
-          ></n-button> </n-dropdown
-      ></template>
+        ><AppTooltip
+          ><template #trigger
+            ><span class="export-menu"
+              ><n-dropdown
+                trigger="click"
+                :options="[
+                  { label: '导出 Markdown', key: 'md' },
+                  { label: '导出纯文本', key: 'txt' },
+                ]"
+                @select="
+                  (key) =>
+                    exportFile(String(key)).catch((error) =>
+                      message.error(errorMessage(error)),
+                    )
+                "
+              >
+                <n-button
+                  quaternary
+                  :disabled="!draft.result.trim()"
+                  size="small"
+                  aria-label="导出当前稿"
+                  ><template #icon><Download aria-hidden="true" /></template
+                ></n-button> </n-dropdown></span></template
+          >导出优化稿</AppTooltip
+        ></template
+      >
       <template #models
         ><n-select
           class="workbench-provider"
@@ -176,16 +175,20 @@
     closable
   >
     <template #header-extra>
-      <n-button
-        quaternary
-        size="small"
-        :disabled="!draft?.result"
-        aria-label="复制优化稿"
-        title="复制优化稿"
-        @click="copy"
+      <AppTooltip
+        ><template #trigger
+          ><n-button
+            quaternary
+            size="small"
+            :disabled="!draft?.result"
+            aria-label="复制优化稿"
+            @click="copy"
+          >
+            <template #icon
+              ><Copy aria-hidden="true"
+            /></template> </n-button></template
+        >复制优化稿</AppTooltip
       >
-        <template #icon><Copy aria-hidden="true" /></template>
-      </n-button>
     </template>
     <template v-if="draft">
       <result-comparison
@@ -211,19 +214,13 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 defineOptions({ name: "WorkspacePage" });
 import { errorMessage } from "@/api/desktop";
 import { defaultShortcuts } from "@/config/shortcuts";
 import { useWorkspaceContext } from "@/layout/hooks/workspaceContext";
 import { ChevronDown, Copy, Download, Folder, Plus } from "lucide-vue-next";
-import {
-  NButton,
-  NDropdown,
-  NModal,
-  NSelect,
-  NTooltip,
-  useMessage,
-} from "naive-ui";
+import { NButton, NDropdown, NModal, NSelect, useMessage } from "naive-ui";
 import appIcon from "../../../src-tauri/icons/icon.png";
 import PromptWorkspace from "./components/PromptWorkspace.vue";
 import ResultComparison from "./components/ResultComparison.vue";

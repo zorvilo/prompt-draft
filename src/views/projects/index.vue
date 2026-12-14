@@ -1,44 +1,45 @@
 <template>
   <div class="projects-panel">
-    <div class="page-actions">
-      <n-button type="primary" @click="addProject()">
-        <template #icon><Plus aria-hidden="true" /></template>
-        新建项目
-      </n-button>
-    </div>
-    <n-collapse v-model:expanded-names="expanded" class="projects-list">
+    <p v-if="!projects.length" class="empty-state">
+      还没有项目。新建项目可以把相关草稿放在一起。
+    </p>
+    <n-collapse v-else v-model:expanded-names="expanded" class="projects-list">
       <n-collapse-item
         v-for="project in projects"
         :key="project.id"
         :name="project.id"
       >
         <template #header>
-          <span class="project-heading">
+          <button
+            type="button"
+            class="project-heading"
+            :aria-expanded="expanded.includes(project.id)"
+          >
             <Folder :size="16" aria-hidden="true" />
             <strong>{{ project.name }}</strong>
             <span class="muted"
               >{{ draftsByProject.get(project.id)?.length ?? 0 }} 份草稿</span
             >
-          </span>
+          </button>
         </template>
         <template #header-extra>
           <div class="project-actions">
-            <n-button quaternary size="tiny" @click.stop="create(project.id)">
+            <n-button quaternary size="small" @click.stop="create(project.id)">
               <template #icon><Plus aria-hidden="true" /></template>
               新建草稿
             </n-button>
-            <n-tooltip :delay="250" placement="top">
+            <AppTooltip>
               <template #trigger
                 ><n-button
                   quaternary
-                  size="tiny"
+                  size="small"
                   :aria-label="'删除项目 ' + project.name"
                   @click.stop="deleteProject(project.id)"
                   ><template #icon
                     ><Trash2 aria-hidden="true" /></template></n-button
               ></template>
               删除项目
-            </n-tooltip>
+            </AppTooltip>
           </div>
         </template>
         <ul
@@ -77,8 +78,9 @@
 
 <script setup lang="ts">
 defineOptions({ name: "ProjectsPage" });
+import AppTooltip from "@/components/AppTooltip.vue";
 import { FileText, Folder, Pencil, Plus, Trash2 } from "lucide-vue-next";
-import { NButton, NCollapse, NCollapseItem, NTooltip } from "naive-ui";
+import { NButton, NCollapse, NCollapseItem } from "naive-ui";
 import { computed } from "vue";
 import type { Draft } from "@/api/desktop";
 
@@ -86,7 +88,6 @@ import { useWorkspaceContext } from "@/layout/hooks/workspaceContext";
 const {
   data,
   expandedProjects: expanded,
-  addProject,
   deleteProject,
   create,
   loadDraft,

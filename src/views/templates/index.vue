@@ -1,11 +1,5 @@
 <template>
   <div v-if="!libraryCategory" class="template-categories">
-    <div class="page-actions">
-      <n-button type="primary" @click="editTemplateCategory()">
-        <template #icon><Plus aria-hidden="true" /></template>
-        添加模板分类
-      </n-button>
-    </div>
     <div
       v-for="category in libraryCategories"
       :key="category.value"
@@ -86,26 +80,34 @@
                   : "预览"
               }}</n-button
             >
-            <n-button
-              quaternary
-              size="small"
-              :disabled="!templateDisplayText(field.role)"
-              :aria-label="'复制' + field.label"
-              :title="'复制' + field.label"
-              @click="copyTemplateText(field.role)"
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  quaternary
+                  size="small"
+                  :disabled="!templateDisplayText(field.role)"
+                  :aria-label="'复制' + field.label"
+                  @click="copyTemplateText(field.role)"
+                >
+                  <template #icon
+                    ><Copy aria-hidden="true"
+                  /></template> </n-button></template
+              >{{ "复制" + field.label }}</AppTooltip
             >
-              <template #icon><Copy aria-hidden="true" /></template>
-            </n-button>
-            <n-button
-              quaternary
-              size="small"
-              :disabled="!templateDisplayText(field.role)"
-              :aria-label="'放大查看' + field.label"
-              :title="'放大查看' + field.label"
-              @click="enlargedTemplateRole = field.role"
+            <AppTooltip
+              ><template #trigger
+                ><n-button
+                  quaternary
+                  size="small"
+                  :disabled="!templateDisplayText(field.role)"
+                  :aria-label="'放大查看' + field.label"
+                  @click="enlargedTemplateRole = field.role"
+                >
+                  <template #icon
+                    ><Maximize2 aria-hidden="true"
+                  /></template> </n-button></template
+              >{{ "放大查看" + field.label }}</AppTooltip
             >
-              <template #icon><Maximize2 aria-hidden="true" /></template>
-            </n-button>
           </div>
           <div
             v-if="templatePreviewOpen[field.role]"
@@ -144,9 +146,7 @@
         />
       </n-form-item>
       <div v-if="!viewingBuiltin" class="template-actions">
-        <n-button
-          :disabled="templateSaving"
-          @click="editingTemplate = undefined"
+        <n-button :disabled="templateSaving" @click="backToTemplates"
           >取消</n-button
         >
         <n-button type="primary" attr-type="submit" :loading="templateSaving"
@@ -156,13 +156,11 @@
     </n-form>
   </div>
   <template v-else>
-    <div class="page-actions">
-      <n-button type="primary" @click="newTemplate">
-        <template #icon><Plus aria-hidden="true" /></template>
-        新增模板
-      </n-button>
-    </div>
-    <ul class="template-list" aria-label="优化模板">
+    <ul
+      v-if="libraryTemplates.length"
+      class="template-list"
+      aria-label="优化模板"
+    >
       <li v-for="item in libraryTemplates" :key="item.id" class="template-row">
         <div>
           <h2>
@@ -176,14 +174,15 @@
           <p v-if="item.description">{{ item.description }}</p>
         </div>
         <div class="template-actions">
-          <n-button
+          <span class="status-label" v-if="defaultTemplateId === item.id"
+            >默认模板</span
+          ><n-button
+            v-else
             size="small"
-            :disabled="defaultTemplateId === item.id"
+            quaternary
             :aria-label="'将 ' + item.name + ' 设为默认模板'"
             @click="setDefaultTemplate(item.id)"
-            >{{
-              defaultTemplateId === item.id ? "默认模板" : "设为默认"
-            }}</n-button
+            >设为默认</n-button
           >
           <n-button
             size="small"
@@ -211,9 +210,7 @@
         </div>
       </li>
     </ul>
-    <p v-if="!libraryTemplates.length">
-      暂无模板，创建一个模板后就能在草稿页选择。
-    </p>
+    <p v-else class="empty-state">暂无模板，创建一个模板后就能在草稿页选择。</p>
   </template>
   <n-modal
     :show="!!enlargedTemplateRole"
@@ -249,18 +246,25 @@
         }}</n-button
       >
 
-      <n-button
-        quaternary
-        size="small"
-        :disabled="
-          !enlargedTemplateRole || !templateDisplayText(enlargedTemplateRole)
-        "
-        :aria-label="'复制' + enlargedTemplateTitle"
-        :title="'复制' + enlargedTemplateTitle"
-        @click="enlargedTemplateRole && copyTemplateText(enlargedTemplateRole)"
+      <AppTooltip
+        ><template #trigger
+          ><n-button
+            quaternary
+            size="small"
+            :disabled="
+              !enlargedTemplateRole ||
+              !templateDisplayText(enlargedTemplateRole)
+            "
+            :aria-label="'复制' + enlargedTemplateTitle"
+            @click="
+              enlargedTemplateRole && copyTemplateText(enlargedTemplateRole)
+            "
+          >
+            <template #icon
+              ><Copy aria-hidden="true"
+            /></template> </n-button></template
+        >{{ "复制" + enlargedTemplateTitle }}</AppTooltip
       >
-        <template #icon><Copy aria-hidden="true" /></template>
-      </n-button>
     </template>
     <div
       v-if="
@@ -286,14 +290,18 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
+import { onBeforeRouteLeave } from "vue-router";
 defineOptions({ name: "TemplatesPage" });
 import { isBuiltinCategory, isBuiltinTemplate } from "@/config/templates";
 import { useWorkspaceContext } from "@/layout/hooks/workspaceContext";
 import { routeTemplateWheel } from "@/utils/workspace/templateWheel";
-import { ChevronRight, Copy, Maximize2, Plus } from "lucide-vue-next";
+import { ChevronRight, Copy, Maximize2 } from "lucide-vue-next";
 import { NButton, NForm, NFormItem, NInput, NModal } from "naive-ui";
 const {
   libraryCategory,
+  backToTemplates,
+  canLeaveTemplate,
   libraryCategories,
   editTemplateCategory,
   deleteTemplateCategory,
@@ -309,7 +317,7 @@ const {
   libraryTemplates,
   defaultTemplateId,
   setDefaultTemplate,
-  newTemplate,
+
   saveTemplate,
   templateSaving,
   copyTemplate,
@@ -317,4 +325,5 @@ const {
   enlargedTemplateTitle,
   renderMarkdown,
 } = useWorkspaceContext();
+onBeforeRouteLeave(canLeaveTemplate);
 </script>

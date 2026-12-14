@@ -29,7 +29,7 @@
         <div class="preference-row">
           <div>
             <h3>导出完整备份</h3>
-            <p>将全部本地数据与配置保存为 JSON，可迁移到新电脑。</p>
+            <p>备份文件包含<strong>明文 API Key</strong>，请妥善保管。</p>
           </div>
           <n-button size="small" @click="backup()"
             ><template #icon><Download aria-hidden="true" /></template
@@ -49,9 +49,7 @@
         <div class="backup-scope">
           <Info :size="16" aria-hidden="true" />
           <p>
-            备份包含项目、草稿、聊天记录、用户模板及分类、供应商、应用设置、用量、价格和目录缓存，<strong
-              >包含明文 API Key</strong
-            >。请妥善保管文件。新电脑请使用同版本软件恢复，开机自启需重新设置。
+            备份包含项目、草稿、聊天记录、用户模板及分类、供应商、应用设置、用量、价格和目录缓存。新电脑请使用同版本软件恢复，开机自启需重新设置。
           </p>
         </div>
       </div>
@@ -70,10 +68,13 @@
           <p class="privacy-summary">
             全部应用数据本地保存，不上传至词稿服务器。
           </p>
-          <p class="privacy-detail">
-            草稿、聊天记录、项目、模板、设置、用量记录和 API Key
-            均保存在本机。词稿不提供云端同步。
-          </p>
+          <details class="privacy-detail">
+            <summary>了解详情</summary>
+            <p>
+              草稿、聊天记录、项目、模板、设置、用量记录和 API Key
+              均保存在本机。词稿不提供云端同步。
+            </p>
+          </details>
           <p class="privacy-note">请妥善保管电脑、数据文件及备份。</p>
         </section>
         <section
@@ -87,10 +88,13 @@
           <p class="privacy-summary">
             优化与迭代时，相关内容直接发往所选供应商。
           </p>
-          <p class="privacy-detail">
-            请求包含提示词和必要上下文，API Key
-            用于鉴权。供应商可能按其隐私政策和服务条款处理、保留请求数据。
-          </p>
+          <details class="privacy-detail">
+            <summary>了解详情</summary>
+            <p>
+              请求包含提示词和必要上下文，API Key
+              用于鉴权。供应商可能按其隐私政策和服务条款处理、保留请求数据。
+            </p>
+          </details>
           <p class="privacy-note">发送前请确认供应商，避免提交敏感信息。</p>
         </section>
       </div>

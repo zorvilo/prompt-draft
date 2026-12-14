@@ -13,7 +13,7 @@
           :aria-pressed="!activeUtility && favorites"
           @click="toggleFavorites"
         >
-          <Star />收藏
+          <Star aria-hidden="true" />收藏
         </button>
       </nav>
       <template v-for="section in draftSections" :key="section.id">
@@ -25,54 +25,59 @@
           }"
         >
           <div class="library-label-actions">
-            <span class="library-section-title" :title="section.label">{{
-              section.label
-            }}</span>
-            <n-button
+            <span class="library-section-title">{{ section.label }}</span>
+            <AppTooltip
               v-if="section.id === 'recent' || section.id === 'pinned'"
-              class="recent-toggle"
-              quaternary
-              size="tiny"
-              :aria-expanded="
-                section.id === 'pinned' ? pinnedExpanded : recentExpanded
-              "
-              :aria-label="
-                (section.id === 'pinned' ? pinnedExpanded : recentExpanded)
-                  ? '收起' + section.label
-                  : '展开' + section.label
-              "
-              :title="
-                (section.id === 'pinned' ? pinnedExpanded : recentExpanded)
-                  ? '收起' + section.label
-                  : '展开' + section.label
-              "
-              @click="
-                section.id === 'pinned'
-                  ? (pinnedExpanded = !pinnedExpanded)
-                  : (recentExpanded = !recentExpanded)
-              "
-            >
-              <template #icon>
-                <ChevronDown
-                  v-if="
+              ><template #trigger
+                ><n-button
+                  class="recent-toggle"
+                  quaternary
+                  size="tiny"
+                  :aria-expanded="
                     section.id === 'pinned' ? pinnedExpanded : recentExpanded
                   "
-                  aria-hidden="true"
-                />
-                <ChevronRight v-else aria-hidden="true" />
-              </template>
-            </n-button>
-            <n-button
-              v-if="section.id === 'favorites'"
-              class="recent-toggle"
-              quaternary
-              size="tiny"
-              aria-label="返回最近"
-              title="返回最近"
-              @click="returnToRecent"
+                  :aria-label="
+                    (section.id === 'pinned' ? pinnedExpanded : recentExpanded)
+                      ? '收起' + section.label
+                      : '展开' + section.label
+                  "
+                  @click="
+                    section.id === 'pinned'
+                      ? (pinnedExpanded = !pinnedExpanded)
+                      : (recentExpanded = !recentExpanded)
+                  "
+                >
+                  <template #icon>
+                    <ChevronDown
+                      v-if="
+                        section.id === 'pinned'
+                          ? pinnedExpanded
+                          : recentExpanded
+                      "
+                      aria-hidden="true"
+                    />
+                    <ChevronRight v-else aria-hidden="true" />
+                  </template> </n-button></template
+              >{{
+                (section.id === "pinned" ? pinnedExpanded : recentExpanded)
+                  ? "收起" + section.label
+                  : "展开" + section.label
+              }}</AppTooltip
             >
-              <template #icon><ArrowLeft aria-hidden="true" /></template>
-            </n-button>
+            <AppTooltip v-if="section.id === 'favorites'"
+              ><template #trigger
+                ><n-button
+                  class="recent-toggle"
+                  quaternary
+                  size="tiny"
+                  aria-label="返回最近"
+                  @click="returnToRecent"
+                >
+                  <template #icon
+                    ><ArrowLeft aria-hidden="true"
+                  /></template> </n-button></template
+              >返回最近</AppTooltip
+            >
           </div>
           <span class="library-label-end">{{ section.items.length }}</span>
         </div>
@@ -124,37 +129,42 @@
                 class="draft-sending"
                 role="status"
                 aria-label="正在发送或处理"
-                title="正在发送或处理"
               >
                 <LoaderCircle :size="16" aria-hidden="true" />
               </span>
             </button>
             <div class="draft-row-actions">
-              <n-button
-                quaternary
-                size="tiny"
-                :title="item.pinned ? '取消置顶' : '置顶草稿'"
-                :aria-label="
-                  (item.pinned ? '取消置顶 ' : '置顶草稿 ') +
-                  (item.title || '未命名草稿')
-                "
-                :aria-pressed="!!item.pinned"
-                @click="emit('togglePin', item.id)"
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    quaternary
+                    size="tiny"
+                    :aria-label="
+                      (item.pinned ? '取消置顶 ' : '置顶草稿 ') +
+                      (item.title || '未命名草稿')
+                    "
+                    :aria-pressed="!!item.pinned"
+                    @click="emit('togglePin', item.id)"
+                  >
+                    <template #icon>
+                      <PinOff v-if="item.pinned" aria-hidden="true" />
+                      <Pin v-else aria-hidden="true" />
+                    </template> </n-button></template
+                >{{ item.pinned ? "取消置顶" : "置顶草稿" }}</AppTooltip
               >
-                <template #icon>
-                  <PinOff v-if="item.pinned" aria-hidden="true" />
-                  <Pin v-else aria-hidden="true" />
-                </template>
-              </n-button>
-              <n-button
-                quaternary
-                size="tiny"
-                title="删除草稿"
-                :aria-label="'删除草稿 ' + (item.title || '未命名草稿')"
-                @click="emit('deleteDraft', item.id)"
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    quaternary
+                    size="tiny"
+                    :aria-label="'删除草稿 ' + (item.title || '未命名草稿')"
+                    @click="emit('deleteDraft', item.id)"
+                  >
+                    <template #icon
+                      ><Trash2 aria-hidden="true"
+                    /></template> </n-button></template
+                >删除草稿</AppTooltip
               >
-                <template #icon><Trash2 aria-hidden="true" /></template>
-              </n-button>
             </div>
           </div>
           <p
@@ -185,6 +195,14 @@
         <BookOpen aria-hidden="true" /><span class="utility-label">模板</span>
       </button>
       <button
+        :class="{ selected: activeUtility === 'model' }"
+        :aria-current="activeUtility === 'model' ? 'page' : undefined"
+        @click="emit('utilities', 'model')"
+      >
+        <Cpu aria-hidden="true" /><span class="utility-label"
+          >模型</span
+        ></button
+      ><button
         :class="{ selected: activeUtility === 'usage' }"
         :aria-current="activeUtility === 'usage' ? 'page' : undefined"
         @click="emit('utilities', 'usage')"
@@ -192,28 +210,11 @@
         <ChartNoAxesColumn aria-hidden="true" /><span class="utility-label"
           >用量</span
         >
-        <small class="today-cost" :title="'今日预估成本：' + todayCost"
+        <small class="today-cost" :aria-label="'今日预估成本：' + todayCost"
           >今日 {{ todayCost }}</small
         >
       </button>
-      <button
-        v-if="updateAvailable"
-        class="library-update-entry"
-        aria-label="有可用更新，前往关于页面"
-        @click="emit('update')"
-      >
-        <Download aria-hidden="true" />
-        <span class="utility-label">有可用更新</span>
-        <ChevronRight :size="14" aria-hidden="true" />
-      </button>
-      <div class="library-utility-pair">
-        <button
-          :class="{ selected: activeUtility === 'model' }"
-          :aria-current="activeUtility === 'model' ? 'page' : undefined"
-          @click="emit('utilities', 'model')"
-        >
-          <Cpu aria-hidden="true" /><span class="utility-label">模型</span>
-        </button>
+      <div class="library-settings">
         <button
           :class="{ selected: activeUtility === 'settings' }"
           :aria-current="activeUtility === 'settings' ? 'page' : undefined"
@@ -221,12 +222,21 @@
         >
           <Settings aria-hidden="true" /><span class="utility-label">设置</span>
         </button>
+        <button
+          v-if="updateAvailable"
+          class="library-update-entry"
+          aria-label="有可用更新，前往关于页面"
+          @click="emit('update')"
+        >
+          <CircleArrowUp aria-hidden="true" />更新
+        </button>
       </div>
     </nav>
   </aside>
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import {
   ArrowLeft,
   BookOpen,
@@ -234,7 +244,7 @@ import {
   ChevronDown,
   ChevronRight,
   Cpu,
-  Download,
+  CircleArrowUp,
   Folder,
   LoaderCircle,
   Pin,
@@ -421,25 +431,34 @@ const draftSections = computed(() => {
   line-height: 20px;
 }
 
-.library-utility-pair {
-  border-top: 1px solid var(--line);
-  margin-top: 6px;
-  padding-top: 8px;
+.library-settings {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 6px;
 }
-.library-utility-pair > button {
-  width: 100%;
-}
 .library-utilities .library-update-entry {
-  color: var(--muted);
+  display: flex;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 8px;
+  color: var(--link);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 13px;
+  font-weight: 600;
 }
-.library-update-entry > svg:last-child {
-  width: 14px;
-  height: 14px;
+.library-update-entry:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@media (max-height: 640px) {
+  .library-utilities button {
+    min-height: 30px;
+    padding-block: 5px;
+  }
 }
 .today-cost {
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-left: auto;
   font-size: 12px;
   font-weight: 500;

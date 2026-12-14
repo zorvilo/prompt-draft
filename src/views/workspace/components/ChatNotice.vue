@@ -15,16 +15,8 @@
         aria-hidden="true"
       />
       <span>{{ notice.text }}</span>
-      <n-tooltip
-        trigger="hover"
-        :style="{
-          maxWidth: 'min(360px, calc(100vw - 32px))',
-          whiteSpace: 'pre-line',
-          overflowWrap: 'anywhere',
-          lineHeight: '1.7',
-        }"
-      >
-        <template #trigger>
+      <AppTooltip multiline
+        ><template #trigger>
           <button
             type="button"
             class="chat-event-info"
@@ -34,14 +26,14 @@
           </button>
         </template>
         {{ notice.detail }}
-      </n-tooltip>
+      </AppTooltip>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Box, Info, LayoutTemplate, Plug, RotateCcw } from "lucide-vue-next";
-import { NTooltip } from "naive-ui";
+import AppTooltip from "@/components/AppTooltip.vue";
 import type { ChatNotice } from "@/utils/workspace/chatNotices";
 defineProps<{ notice: ChatNotice }>();
 </script>

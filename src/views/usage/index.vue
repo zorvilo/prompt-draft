@@ -28,55 +28,51 @@
       </form>
       <n-button :loading="loading" @click="refreshUsage">刷新</n-button>
     </div>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <n-spin v-else-if="loading" />
+    <p v-if="error" role="alert" class="usage-error">{{ error }}</p>
+    <div v-else-if="loading" class="empty-state" role="status">
+      <n-spin :size="20" /> 正在读取用量…
+    </div>
     <template v-else-if="data">
       <section class="usage-overview" aria-label="用量概览">
         <div class="usage-hero">
           <div class="usage-metrics">
-            <button
+            <div
+              class="metric"
               v-for="(label, key) in metricLabels"
               :key="key"
-              type="button"
               :class="{ selected: metric === key }"
-              :aria-pressed="metric === key"
-              @click="metric = key"
             >
-              <span class="metric-label"
-                >{{ label
-                }}<n-tooltip
-                  v-if="key === 'tokens' || key === 'hitRate'"
-                  trigger="hover"
-                  :style="{ maxWidth: '300px' }"
-                  ><template #trigger
-                    ><span
-                      class="metric-help"
-                      tabindex="0"
-                      :aria-label="
-                        key === 'tokens'
-                          ? '真实消耗 Token 说明'
-                          : '缓存命中率说明'
-                      "
-                      @click.stop
-                      ><CircleHelp
-                        :size="12"
-                        aria-hidden="true" /></span></template
-                  >{{
-                    key === "tokens"
-                      ? "真实消耗 = 新增输入 + 输出 + 缓存写入 + 缓存命中。输入 Token 已包含缓存部分，统计时不会重复相加。仅统计接口实际返回的用量，未提供的部分不做估算。"
-                      : "缓存命中率 = 缓存命中 Token ÷ 总输入 Token（新增输入 + 缓存写入 + 缓存命中）。没有输入用量时显示 —。"
-                  }}</n-tooltip
-                ></span
+              <button
+                type="button"
+                :aria-pressed="metric === key"
+                @click="metric = key"
               >
-              <strong
-                :title="formatMetric(metricValue(data.summary, key), key)"
-                >{{
+                <span class="metric-label">{{ label }}</span>
+                <strong>{{
                   data.summary.count
                     ? formatMetric(metricValue(data.summary, key), key)
                     : "—"
-                }}</strong
+                }}</strong>
+              </button>
+              <AppTooltip
+                multiline
+                v-if="key === 'tokens' || key === 'hitRate'"
               >
-            </button>
+                <template #trigger
+                  ><button
+                    type="button"
+                    class="metric-help"
+                    :aria-label="label + '说明'"
+                  >
+                    <CircleHelp :size="15" aria-hidden="true" /></button
+                ></template>
+                {{
+                  key === "tokens"
+                    ? "真实消耗 = 新增输入 + 输出 + 缓存写入 + 缓存命中。输入 Token 已包含缓存部分，统计时不会重复相加。仅统计接口实际返回的用量，未提供的部分不做估算。"
+                    : "缓存命中率 = 缓存命中 Token ÷ 总输入 Token（新增输入 + 缓存写入 + 缓存命中）。没有输入用量时显示 —。"
+                }}
+              </AppTooltip>
+            </div>
           </div>
           <div v-if="expanded" id="usage-token-details" class="usage-details">
             <div>
@@ -89,17 +85,17 @@
             </div>
             <div>
               <span class="metric-label"
-                >缓存写入<n-tooltip :style="{ maxWidth: '300px' }"
+                >缓存写入<AppTooltip multiline
                   ><template #trigger
                     ><span
                       class="metric-help"
                       tabindex="0"
                       aria-label="缓存写入说明"
                       ><CircleHelp
-                        :size="12"
+                        :size="15"
                         aria-hidden="true" /></span></template
                   >缓存写入 Token
-                  来自接口返回的用量。部分供应商不提供此项，未提供时显示“未提供”，不按零估算。</n-tooltip
+                  来自接口返回的用量。部分供应商不提供此项，未提供时显示“未提供”，不按零估算。</AppTooltip
                 ></span
               ><strong>{{ number(data.summary.cacheWrite) }}</strong>
             </div>
@@ -109,17 +105,20 @@
             </div>
           </div>
           <n-button
-            circle
-            size="tiny"
+            quaternary
+            size="small"
             class="usage-expand"
             :aria-expanded="expanded"
             aria-controls="usage-token-details"
             :aria-label="expanded ? '收起 Token 明细' : '展开 Token 明细'"
             @click="expanded = !expanded"
-            ><ChevronDown :size="14" :class="{ rotated: expanded }"
+            >Token 明细<ChevronDown
+              aria-hidden="true"
+              :size="16"
+              :class="{ rotated: expanded }"
           /></n-button>
         </div>
-        <div class="usage-trend">
+        <div v-if="data.summary.count" class="usage-trend">
           <h2>
             {{ metricLabels[metric] }} ·
             {{ hourly ? "每小时趋势" : "每日趋势" }}
@@ -130,9 +129,6 @@
             :metric="metric"
             :format-value="formatMetric"
           />
-          <p v-if="!data.summary.count" class="chart-empty">
-            此范围暂无请求记录
-          </p>
         </div>
       </section>
       <div class="usage-controls" role="group" aria-label="统计视图">
@@ -145,8 +141,14 @@
           >{{ tab.label }}</n-button
         >
       </div>
-      <p v-if="!data.total" class="muted">此范围暂无请求记录。</p>
-      <div v-else class="usage-table-wrap">
+      <p v-if="!data.total" class="empty-state">
+        {{
+          filter
+            ? "没有匹配的记录，请调整筛选条件。"
+            : "此范围暂无请求记录。可以切换日期查看其他时段。"
+        }}
+      </p>
+      <div v-else class="usage-table-wrap" tabindex="0" aria-label="用量数据">
         <table
           class="usage-table"
           :aria-label="tabs.find((tab) => tab.value === group)?.label"
@@ -194,7 +196,7 @@
               <td class="input-token-cell">
                 <span class="input-token-value"
                   ><span>{{ number(row.freshInput) }}</span>
-                  <n-tooltip trigger="hover" :style="{ maxWidth: '280px' }">
+                  <AppTooltip multiline>
                     <template #trigger
                       ><n-button
                         class="input-token-help"
@@ -202,7 +204,7 @@
                         circle
                         size="tiny"
                         aria-label="查看输入用量说明"
-                        ><CircleHelp :size="12" aria-hidden="true" /></n-button
+                        ><CircleHelp :size="15" aria-hidden="true" /></n-button
                     ></template>
                     <div>
                       输入总量：{{
@@ -217,7 +219,7 @@
                     <div>
                       新增输入只扣除接口已报告的缓存命中和缓存写入，不重复计数。
                     </div>
-                  </n-tooltip></span
+                  </AppTooltip></span
                 >
               </td>
               <td>{{ number(row.output) }}</td>
@@ -235,7 +237,7 @@
               <td class="input-token-cell">
                 <span class="input-token-value"
                   ><span>{{ number(row.freshInput) }}</span>
-                  <n-tooltip trigger="hover" :style="{ maxWidth: '280px' }">
+                  <AppTooltip multiline>
                     <template #trigger
                       ><n-button
                         class="input-token-help"
@@ -243,7 +245,7 @@
                         circle
                         size="tiny"
                         aria-label="查看输入用量说明"
-                        ><CircleHelp :size="12" aria-hidden="true" /></n-button
+                        ><CircleHelp :size="15" aria-hidden="true" /></n-button
                     ></template>
                     <div>
                       输入总量：{{
@@ -258,7 +260,7 @@
                     <div>
                       新增输入只扣除接口已报告的缓存命中和缓存写入，不重复计数。
                     </div>
-                  </n-tooltip></span
+                  </AppTooltip></span
                 >
               </td>
               <td>{{ number(row.output) }}</td>
@@ -283,8 +285,9 @@
 
 <script setup lang="ts">
 defineOptions({ name: "UsagePage" });
+import AppTooltip from "@/components/AppTooltip.vue";
 import { ChevronDown, CircleHelp } from "lucide-vue-next";
-import { NButton, NInput, NSpin, NTooltip } from "naive-ui";
+import { NButton, NInput, NSpin } from "naive-ui";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import {
   desktop,
@@ -474,8 +477,8 @@ watch(
 .input-token-help {
   flex: none;
   color: var(--muted);
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
 }
 .usage-panel {
   display: grid;
@@ -499,7 +502,7 @@ watch(
 .usage-overview,
 .usage-table-wrap {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
   background: var(--paper);
 }
@@ -512,12 +515,18 @@ watch(
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.usage-metrics button {
+.metric {
+  position: relative;
+  min-width: 0;
+}
+.metric > button {
+  width: 100%;
+  height: 100%;
   appearance: none;
   background: transparent;
   border: 0;
   color: var(--muted);
-  padding: 10px 16px 14px;
+  padding: 14px 16px;
   text-align: left;
   cursor: pointer;
   min-width: 0;
@@ -525,17 +534,28 @@ watch(
   flex-direction: column;
   gap: 2px;
 }
+.metric:has(.metric-help) .metric-label {
+  padding-right: 18px;
+}
 .metric-label {
   display: flex;
   align-items: center;
   gap: 4px;
 }
+.metric .metric-help {
+  position: absolute;
+  right: 8px;
+  top: 14px;
+}
 .metric-help {
+  border: 0;
+  background: transparent;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   color: var(--muted);
   cursor: pointer;
@@ -547,34 +567,34 @@ watch(
   outline: 2px solid var(--accent);
   border-radius: 50%;
 }
-.usage-metrics button:hover {
-  background: var(--rail);
+.metric > button:hover {
+  background: var(--hover);
 }
-.usage-metrics button.selected {
+.metric.selected > button {
+  background: color-mix(in srgb, var(--selection) 40%, transparent);
   color: var(--ink);
-  box-shadow: inset 0 -2px var(--ink);
+  box-shadow: inset 0 -2px var(--accent);
 }
-.usage-metrics button:focus-visible {
+.metric > button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .usage-metrics span,
 .usage-details span {
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--caption);
+  line-height: 24px;
 }
 .usage-metrics strong {
   font-size: 24px;
   line-height: 28px;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 .usage-metrics strong,
 .usage-details strong {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .usage-details {
   border-top: 1px solid var(--line);
@@ -590,11 +610,8 @@ watch(
   font-weight: 500;
 }
 .usage-expand {
-  position: absolute;
-  bottom: -12px;
-  left: calc(50% - 12px);
-  z-index: 1;
-  background: var(--paper);
+  display: flex;
+  margin: 4px 8px 4px auto;
 }
 .rotated {
   transform: rotate(180deg);
@@ -608,19 +625,12 @@ watch(
 }
 .usage-trend h2 {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: var(--caption);
   font-weight: 600;
   color: var(--muted);
   line-height: 28px;
 }
-.chart-empty {
-  position: absolute;
-  inset: 145px 0 auto;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  pointer-events: none;
-}
+
 @media (max-width: 700px) {
   .usage-metrics,
   .usage-details {
@@ -632,8 +642,10 @@ watch(
 }
 .usage-table-wrap {
   overflow: auto;
+  font-variant-numeric: tabular-nums;
 }
 .usage-table {
+  min-width: 720px;
   border-collapse: collapse;
   width: 100%;
   text-align: left;
@@ -644,11 +656,28 @@ watch(
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
+.usage-table :is(th, td):nth-last-child(-n + 4) {
+  text-align: right;
+  white-space: nowrap;
+}
 .usage-table th {
   background: var(--rail);
   white-space: nowrap;
 }
 .usage-table tbody tr:last-child td {
   border-bottom: 0;
+}
+.usage-error {
+  color: var(--removed-ink);
+  overflow-wrap: anywhere;
+}
+.usage-table tbody tr:hover {
+  background: var(--hover);
+}
+.usage-table :is(td, th):first-child {
+  min-width: 108px;
+}
+.usage-table :is(td, th):nth-child(3) {
+  min-width: 108px;
 }
 </style>

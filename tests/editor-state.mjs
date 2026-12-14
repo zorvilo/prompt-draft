@@ -162,9 +162,23 @@ for (const failed of [false, true]) {
     let cancelled = 0;
     const expanded = ref(["p"]);
     const actions = scope.run(() =>
-      useDraftActions(workspace, ref(), ref(false), expanded, async () => {
-        cancelled++;
-      }),
+      useDraftActions(
+        workspace,
+        async () => false,
+        ref(false),
+        expanded,
+        async () => {
+          cancelled++;
+        },
+      ),
+    );
+    await actions.create();
+    await actions.loadDraft("another");
+    await actions.copyDraft(draft);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(workspace.data.value)),
+      before,
+      "cancelled navigation preserves drafts",
     );
     actions.deleteProject("p");
     assert.ok(confirmation.content.includes("草稿内容和聊天记录都会保留"));

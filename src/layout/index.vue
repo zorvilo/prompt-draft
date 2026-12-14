@@ -22,17 +22,30 @@
           quaternary
           aria-label="打开资料库"
           @click="showLibrary = true"
-          ><template #icon><Menu /></template
+          ><template #icon><Menu aria-hidden="true" /></template
         ></n-button>
+        <AppTooltip
+          ><template #trigger
+            ><n-button
+              class="toggle-library"
+              quaternary
+              :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
+              :aria-expanded="!collapsed"
+              @click="collapsed = !collapsed"
+              ><template #icon
+                ><PanelLeft
+                  aria-hidden="true" /></template></n-button></template
+          >{{ collapsed ? "展开侧栏" : "收起侧栏" }}</AppTooltip
+        >
       </template>
-      <span class="topbar-divider"></span>
-      <span class="breadcrumb" data-tauri-drag-region>{{
-        draft
-          ? data.projects.find((p) => p.id === draft?.projectId)?.name
-          : "本地工作区"
-      }}</span>
+      <template v-if="!utilities && draftProject"
+        ><span class="topbar-divider"></span>
+        <span class="breadcrumb" data-tauri-drag-region>{{
+          draftProject.name
+        }}</span></template
+      >
     </window-titlebar>
-    <div class="workspace-layout">
+    <div class="workspace-layout" :class="{ 'is-collapsed': collapsed }">
       <AppSidebar
         class="desktop-library"
         :data="data"
@@ -71,7 +84,25 @@
           :aria-label="utilitiesTitle"
         >
           <header class="utilities-header">
-            <h1>{{ utilitiesTitle }}</h1>
+            <h1>
+              {{ usageCatalog ? "价格目录" : utilitiesTitle
+              }}<span
+                v-if="utilities === 'templates' && libraryCategory"
+                class="page-context"
+                >{{
+                  libraryCategories.find((c) => c.value === libraryCategory)
+                    ?.label
+                }}</span
+              >
+            </h1>
+            <n-button
+              v-if="utilities === 'projects'"
+              type="primary"
+              @click="addProject()"
+              ><template #icon><Plus aria-hidden="true" /></template
+              >新建项目</n-button
+            >
+
             <n-button
               v-if="utilities === 'usage' && !usageCatalog"
               class="usage-catalog-action"
@@ -81,15 +112,18 @@
             <n-button
               v-if="utilities === 'templates' && libraryCategory"
               quaternary
-              @click="
-                editingTemplate
-                  ? (editingTemplate = undefined)
-                  : (libraryCategory = undefined)
-              "
+              @click="backToTemplates"
             >
               <template #icon><ArrowLeft aria-hidden="true" /></template>
               {{ editingTemplate ? "返回模板列表" : "返回分类" }}
             </n-button>
+            <n-button
+              v-if="utilities === 'templates' && !editingTemplate"
+              type="primary"
+              @click="libraryCategory ? newTemplate() : editTemplateCategory()"
+              ><template #icon><Plus aria-hidden="true" /></template
+              >{{ libraryCategory ? "新增模板" : "添加模板分类" }}</n-button
+            >
           </header>
           <div
             :key="
@@ -125,8 +159,17 @@
     >
       <span aria-hidden="true"></span>
     </n-dropdown>
-    <n-drawer v-model:show="showLibrary" :width="285" placement="left"
-      ><n-drawer-content title="资料库" closable :native-scrollbar="false">
+    <n-drawer
+      to=".app-root"
+      v-model:show="showLibrary"
+      :width="285"
+      placement="left"
+      ><n-drawer-content
+        title="资料库"
+        closable
+        :native-scrollbar="true"
+        :body-content-style="{ padding: 0, height: '100%' }"
+      >
         <AppSidebar
           :data="data"
           :active-utility="utilities"
@@ -183,7 +226,7 @@
 
 <script setup lang="ts">
 defineOptions({ name: "AppLayout" });
-import { ArrowLeft, Menu } from "lucide-vue-next";
+import { ArrowLeft, Menu, PanelLeft, Plus } from "lucide-vue-next";
 import {
   NAlert,
   NButton,
@@ -193,20 +236,28 @@ import {
   NDropdown,
   NModal,
 } from "naive-ui";
-import { provide } from "vue";
+import AppTooltip from "@/components/AppTooltip.vue";
+import { provide, ref } from "vue";
 import { RouterView } from "vue-router";
 import AppUpdateDialog from "./components/AppUpdateDialog.vue";
 import AppSidebar from "./components/AppSidebar.vue";
 import WindowTitlebar from "./components/WindowTitlebar.vue";
 import { useWorkspaceShell } from "./hooks/useWorkspaceShell";
 import { workspaceContextKey } from "./hooks/workspaceContext";
+const collapsed = ref(false);
 const shell = useWorkspaceShell();
 provide(workspaceContextKey, shell);
 const {
   appUpdate,
+  draftProject,
+  addProject,
+  editTemplateCategory,
+  newTemplate,
+  libraryCategories,
   keyboardNavigation,
   utilities,
   editingTemplate,
+  backToTemplates,
   showLibrary,
   data,
   draft,

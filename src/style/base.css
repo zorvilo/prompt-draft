@@ -4,7 +4,7 @@
 body {
   margin: 0;
   font:
-    14px/1.55 Inter,
+    14px/1.55 "Segoe UI",
     "Microsoft YaHei UI",
     sans-serif;
 }
@@ -13,21 +13,18 @@ textarea,
 input {
   font: inherit;
 }
-button:focus-visible,
-textarea:focus-visible,
-input:focus-visible {
+:is(button, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .app-root {
-  --canvas: #f6f7f8;
-  --paper: #fff;
-  --rail: #f3f4f5;
-  --ink: #20252b;
-  --muted: #535d68;
-  --line: #dce0e4;
-  --accent: #384454;
-  --selection: #e6e9ed;
+  --titlebar-height: 48px;
+  --radius: 8px;
+  --panel-radius: 12px;
+  --inset: clamp(14px, 2.4vw, 32px);
+  --space: 16px;
+  --caption: 13px;
+  --reading: 15px;
   --before: #ffe2e4;
   --removed-ink: #9b2435;
   --added-ink: #146044;
@@ -37,14 +34,6 @@ input:focus-visible {
   min-height: 100dvh;
 }
 .app-root[data-theme="dark"] {
-  --canvas: #17191b;
-  --paper: #202326;
-  --rail: #1c1e21;
-  --ink: #eceef0;
-  --muted: #b2b8bf;
-  --line: #393e44;
-  --accent: #d0d4da;
-  --selection: #30353b;
   --before: #542c35;
   --removed-ink: #ffc1ca;
   --added-ink: #a1edc6;
@@ -56,4 +45,53 @@ input:focus-visible {
   display: grid;
   gap: 16px;
   justify-items: start;
+}
+.n-card.n-modal,
+.n-dialog {
+  max-height: calc(100dvh - 32px);
+  max-width: calc(100vw - 32px);
+  border-radius: 12px;
+}
+.n-card.n-modal > .n-card-content,
+.n-dialog .n-dialog__content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.n-card.n-modal > :is(.n-card-header, .n-card__footer) {
+  flex-shrink: 0;
+}
+.app-root .n-button:focus-visible,
+.app-root .n-radio-button:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.app-root .n-button--primary-type:not(.n-button--ghost):focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -4px;
+}
+.app-root .n-button--primary-type {
+  font-weight: 500;
+}
+
+.app-root .muted {
+  color: var(--muted);
+}
+.n-dialog {
+  display: flex;
+  flex-direction: column;
+}
+.n-dialog :is(.n-dialog__title, .n-dialog__action) {
+  flex-shrink: 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--link);
+}
+summary:hover {
+  text-decoration: underline;
+}
+.privacy-detail p {
+  margin-top: 8px;
 }

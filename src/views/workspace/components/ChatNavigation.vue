@@ -5,16 +5,7 @@
     class="chat-navigation"
     aria-label="聊天消息导航"
   >
-    <n-popover
-      v-for="(entry, index) in entries"
-      :key="entry.id"
-      placement="right"
-      :show="previewId === entry.id"
-      :show-arrow="false"
-      :style="{ maxWidth: 'min(320px, calc(100vw - 76px))' }"
-      :to="'.app-root'"
-      :keep-alive-on-hover="false"
-    >
+    <AppTooltip multiline v-for="(entry, index) in entries" :key="entry.id">
       <template #trigger>
         <button
           type="button"
@@ -26,15 +17,7 @@
           :aria-description="
             visibleIds?.includes(entry.id) ? '该提问当前可见' : undefined
           "
-          @mouseenter="previewId = entry.id"
-          @mouseleave="previewId = undefined"
-          @focus="previewId = entry.id"
-          @blur="previewId = undefined"
-          @keydown.esc="previewId = undefined"
-          @click="
-            previewId = undefined;
-            emit('select', entry.id);
-          "
+          @click="emit('select', entry.id)"
         >
           <span aria-hidden="true"></span>
         </button>
@@ -47,17 +30,17 @@
           {{ index + 1 }} 次提问</span
         >
       </div>
-    </n-popover>
+    </AppTooltip>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { NPopover } from "naive-ui";
+import AppTooltip from "@/components/AppTooltip.vue";
 import { computed, nextTick, ref, watch } from "vue";
 import type { ChatMessage } from "@/api/desktop";
 const props = defineProps<{ messages: ChatMessage[]; visibleIds?: string[] }>();
 const emit = defineEmits<{ select: [id: string] }>();
-const previewId = ref<string>();
+
 const rail = ref<HTMLElement>();
 watch(
   () => props.visibleIds,

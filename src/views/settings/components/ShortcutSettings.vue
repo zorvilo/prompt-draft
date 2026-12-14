@@ -16,61 +16,71 @@
           <div class="preference-row">
             <h3>{{ action.label }}</h3>
             <div class="shortcut-actions">
-              <n-button
-                class="shortcut-recorder"
-                :class="{
-                  'is-recording': recording === action.id,
-                  'has-error': feedbackAction === action.id && !!error,
-                }"
-                :aria-invalid="feedbackAction === action.id && !!error"
-                :aria-label="'修改' + action.label + '快捷键'"
-                :aria-pressed="recording === action.id"
-                :disabled="saving"
-                :title="
-                  action.id === 'newlineAlternate'
-                    ? '点击修改，按 Backspace 清空'
-                    : '点击修改快捷键'
-                "
-                @click="start(action.id)"
-                @blur="finish(action.id)"
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    class="shortcut-recorder"
+                    :class="{
+                      'is-recording': recording === action.id,
+                      'has-error': feedbackAction === action.id && !!error,
+                    }"
+                    :aria-invalid="feedbackAction === action.id && !!error"
+                    :aria-label="'修改' + action.label + '快捷键'"
+                    :aria-pressed="recording === action.id"
+                    :disabled="saving"
+                    @click="start(action.id)"
+                    @blur="finish(action.id)"
+                  >
+                    <span
+                      v-if="
+                        recording === action.id &&
+                        !candidate &&
+                        action.id !== 'newlineAlternate'
+                      "
+                      >请按下快捷键</span
+                    >
+                    <span
+                      v-else-if="
+                        !(recording === action.id
+                          ? candidate
+                          : { ...defaultShortcuts, ...data.shortcuts }[
+                              action.id
+                            ])
+                      "
+                      >未设置</span
+                    >
+                    <span v-else class="shortcut-keys">
+                      <template
+                        v-for="(key, index) in shortcutLabels(
+                          recording === action.id
+                            ? candidate
+                            : { ...defaultShortcuts, ...data.shortcuts }[
+                                action.id
+                              ],
+                        )"
+                        :key="key"
+                      >
+                        <span v-if="index > 0" class="muted" aria-hidden="true"
+                          >+</span
+                        >
+                        <kbd>{{ key }}</kbd>
+                      </template>
+                    </span>
+                  </n-button></template
+                >{{
+                  action.id === "newlineAlternate"
+                    ? "点击修改，按 Backspace 清空"
+                    : "点击修改快捷键"
+                }}</AppTooltip
               >
-                <span
-                  v-if="
-                    recording === action.id &&
-                    !candidate &&
-                    action.id !== 'newlineAlternate'
-                  "
-                  >请按下快捷键</span
-                >
-                <span
-                  v-else-if="
-                    !(recording === action.id
-                      ? candidate
-                      : { ...defaultShortcuts, ...data.shortcuts }[action.id])
-                  "
-                  >未设置</span
-                >
-                <span v-else class="shortcut-keys"
-                  ><kbd
-                    v-for="key in shortcutLabels(
-                      recording === action.id
-                        ? candidate
-                        : { ...defaultShortcuts, ...data.shortcuts }[action.id],
-                    )"
-                    :key="key"
-                    >{{ key }}</kbd
-                  ></span
-                >
-              </n-button>
               <n-button
                 size="tiny"
                 quaternary
-                :disabled="
-                  saving ||
-                  recording === action.id ||
-                  { ...defaultShortcuts, ...data.shortcuts }[action.id] ===
-                    defaultShortcuts[action.id]
+                v-if="
+                  { ...defaultShortcuts, ...data.shortcuts }[action.id] !==
+                  defaultShortcuts[action.id]
                 "
+                :disabled="saving || recording === action.id"
                 @click="restore(action.id)"
                 >恢复默认</n-button
               >
@@ -83,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import { NButton, useMessage } from "naive-ui";
 import { onMounted, onUnmounted, ref } from "vue";
 import type { Workspace } from "@/api/desktop";

@@ -3,11 +3,15 @@
     :locale="zhCN"
     :date-locale="dateZhCN"
     :theme="dark ? darkTheme : null"
-    :theme-overrides="themeOverrides"
+    :theme-overrides="theme.overrides"
   >
     <n-dialog-provider
       ><n-message-provider>
-        <div class="app-root" :data-theme="dark ? 'dark' : 'light'">
+        <div
+          class="app-root"
+          :data-theme="dark ? 'dark' : 'light'"
+          :style="theme.variables"
+        >
           <AppLayout v-if="ready" />
           <template v-else-if="startupError">
             <window-titlebar />
@@ -40,6 +44,7 @@ import { desktop } from "./api/desktop";
 import WindowTitlebar from "./layout/components/WindowTitlebar.vue";
 import AppLayout from "./layout/index.vue";
 import { useWorkspace } from "./store/modules/workspace";
+import { createTheme } from "./config/theme";
 
 const workspace = useWorkspace();
 const { data, ready, startupError, initialize } = workspace;
@@ -64,20 +69,7 @@ const dark = computed(
     data.value.theme === "dark" ||
     (data.value.theme === "system" && systemDark.value),
 );
-const themeOverrides = computed(() => {
-  const accent = dark.value ? "#d0d4da" : "#384454";
-  const hover = dark.value ? "#e1e4e8" : "#4b5869";
-  return {
-    common: {
-      fontFamily: 'Inter, "Microsoft YaHei UI", sans-serif',
-      primaryColor: accent,
-      primaryColorHover: hover,
-      primaryColorPressed: accent,
-      primaryColorSuppl: hover,
-      borderRadius: "7px",
-    },
-  };
-});
+const theme = computed(() => createTheme(dark.value));
 function suppressContextMenu(event: MouseEvent) {
   event.preventDefault();
 }

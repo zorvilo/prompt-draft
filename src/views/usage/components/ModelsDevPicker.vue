@@ -1,5 +1,6 @@
 <template>
   <n-modal
+    to=".app-root"
     :show="true"
     preset="card"
     title="从 models.dev 导入定价"
@@ -188,13 +189,12 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: 65dvh;
-  min-height: 0;
-  overflow: hidden;
+  height: min(65dvh, calc(100dvh - 190px));
+  min-height: 260px;
 }
 .models-picker p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--caption);
   color: var(--muted);
 }
 .picker-toolbar {
@@ -212,7 +212,7 @@ onMounted(() => {
 }
 .picker-list {
   flex: 1;
-  min-height: 0;
+  min-height: 108px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
@@ -247,7 +247,7 @@ onMounted(() => {
   margin-top: 4px;
 }
 .picker-price {
-  font-size: 12px;
+  font-size: var(--caption);
   text-align: right;
 }
 .picker-footer {

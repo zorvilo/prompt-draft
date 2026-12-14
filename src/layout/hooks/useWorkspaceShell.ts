@@ -5,7 +5,8 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { save as pickSave } from "@tauri-apps/plugin-dialog";
 import { renderMarkdown } from "@/utils/markdown";
 import { useMessage } from "naive-ui";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { useDiscardChanges } from "./useDiscardChanges";
 import { useAppUpdate } from "./useAppUpdate";
 
 import { useProviders } from "@/views/models/hooks/useProviders";
@@ -27,6 +28,15 @@ export function useWorkspaceShell() {
   const message = useMessage();
   const templates = useTemplates(workspace);
   const { libraryCategory, editingTemplate } = templates;
+  const canLeaveTemplate = useDiscardChanges(
+    editingTemplate,
+    templates.templateSaving,
+  );
+  async function backToTemplates() {
+    if (editingTemplate.value) {
+      if (await canLeaveTemplate()) editingTemplate.value = undefined;
+    } else libraryCategory.value = undefined;
+  }
   const providers = useProviders(workspace, templates);
   const usageCatalog = ref(false);
   const route = useRoute();
@@ -37,21 +47,26 @@ export function useWorkspaceShell() {
       void router.push({ name: section ?? "workspace" });
     },
   });
+  const updateAboutRequest = ref(0);
   watch(utilities, () => {
+    updateAboutRequest.value = 0;
+    editingTemplate.value = undefined;
+    libraryCategory.value = undefined;
     usageCatalog.value = false;
   });
   const utilitiesTitle = computed(() => String(route.meta.title ?? ""));
-  const updateAboutRequest = ref(0);
   function openUtilities(section: NonNullable<typeof utilities.value>) {
     showLibrary.value = false;
-    editingTemplate.value = undefined;
-    libraryCategory.value = undefined;
     updateAboutRequest.value = 0;
     utilities.value = section;
   }
   async function openUpdateAbout() {
-    openUtilities("settings");
-    await nextTick();
+    showLibrary.value = false;
+    if (
+      utilities.value !== "settings" &&
+      (await router.push({ name: "settings" }))
+    )
+      return;
     updateAboutRequest.value += 1;
   }
   const showLibrary = ref(false);
@@ -109,7 +124,7 @@ export function useWorkspaceShell() {
   const { hasRequests } = generation;
   const actions = useDraftActions(
     workspace,
-    utilities,
+    async () => !utilities.value || !(await router.push({ name: "workspace" })),
     showLibrary,
     expandedProjects,
     generation.cancel,
@@ -193,6 +208,8 @@ export function useWorkspaceShell() {
   return {
     ...workspace,
     ...templates,
+    backToTemplates,
+    canLeaveTemplate,
     ...providers,
     ...generation,
     ...actions,

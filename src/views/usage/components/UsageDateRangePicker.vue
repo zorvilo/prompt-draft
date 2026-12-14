@@ -2,6 +2,7 @@
   <n-popover
     :show="open"
     trigger="click"
+    to=".app-root"
     placement="bottom-start"
     :show-arrow="false"
     :style="{
@@ -18,7 +19,7 @@
         class="usage-range-trigger"
         :aria-expanded="open"
         aria-label="选择统计时间范围"
-        :title="
+        :aria-description="
           customRange
             ? format(customRange[0]) + ' — ' + format(customRange[1])
             : label

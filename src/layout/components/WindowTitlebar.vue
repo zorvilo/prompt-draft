@@ -8,43 +8,54 @@
     <slot />
     <div class="titlebar-spacer" data-tauri-drag-region></div>
     <div class="window-actions" role="group" aria-label="窗口操作">
-      <n-button
-        quaternary
-        class="window-action"
-        aria-label="最小化"
-        title="最小化"
-        @click="run(() => desktopWindow.minimize())"
+      <AppTooltip
+        ><template #trigger
+          ><n-button
+            quaternary
+            class="window-action"
+            aria-label="最小化"
+            @click="run(() => desktopWindow.minimize())"
+          >
+            <template #icon
+              ><Minus :size="16" aria-hidden="true"
+            /></template> </n-button></template
+        >最小化</AppTooltip
       >
-        <template #icon><Minus :size="16" aria-hidden="true" /></template>
-      </n-button>
-      <n-button
-        quaternary
-        class="window-action"
-        :aria-label="maximized ? '还原' : '最大化'"
-        :title="maximized ? '还原' : '最大化'"
-        @click="run(() => desktopWindow.toggleMaximize())"
+      <AppTooltip
+        ><template #trigger
+          ><n-button
+            quaternary
+            class="window-action"
+            :aria-label="maximized ? '还原' : '最大化'"
+            @click="run(() => desktopWindow.toggleMaximize())"
+          >
+            <template #icon
+              ><Copy v-if="maximized" :size="14" aria-hidden="true" /><Square
+                v-else
+                :size="14"
+                aria-hidden="true"
+            /></template> </n-button></template
+        >{{ maximized ? "还原" : "最大化" }}</AppTooltip
       >
-        <template #icon
-          ><Copy v-if="maximized" :size="14" aria-hidden="true" /><Square
-            v-else
-            :size="14"
-            aria-hidden="true"
-        /></template>
-      </n-button>
-      <n-button
-        quaternary
-        class="window-action window-action-close"
-        aria-label="关闭"
-        title="关闭"
-        @click="run(() => desktopWindow.close())"
+      <AppTooltip
+        ><template #trigger
+          ><n-button
+            quaternary
+            class="window-action window-action-close"
+            aria-label="关闭"
+            @click="run(() => desktopWindow.close())"
+          >
+            <template #icon
+              ><X :size="17" aria-hidden="true"
+            /></template> </n-button></template
+        >关闭</AppTooltip
       >
-        <template #icon><X :size="17" aria-hidden="true" /></template>
-      </n-button>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Copy, Minus, Square, X } from "lucide-vue-next";
 import { NButton, useMessage } from "naive-ui";

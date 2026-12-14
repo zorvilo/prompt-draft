@@ -20,10 +20,7 @@
     </p>
     <div class="pricing-notice">
       <strong>人民币 / 百万 Token</strong>
-      <p>单价显示四舍五入至一位小数，费用计算仍使用完整精度。</p>
-      <p>
-        同步不会覆盖 deepseek-flash 和 deepseek-v4-pro，保留系统内置参考价。
-      </p>
+
       <form class="pricing-rate-form" @submit.prevent="saveRate">
         <label for="pricing-exchange-rate">1 美元折合人民币</label>
         <n-input
@@ -45,15 +42,22 @@
       </form>
       <p v-if="rateError" role="alert">{{ rateError }}</p>
       <p v-if="settings?.rateDate">参考汇率日期 {{ settings.rateDate }}</p>
-      <p>
-        内置及 models.dev
-        参考报价以美元为基础，按汇率折算成人民币，可能与供应商人民币挂牌价或实际账单存在差异。费用仅供参考。
-      </p>
-      <p>
-        保存汇率会重新换算参考单价，不修改自定义人民币单价及已计价的历史金额。同步
-        models.dev
-        时会重新获取汇率。需要按实际价格计费，可在下表点击“编辑”填写人民币单价。
-      </p>
+      <details>
+        <summary>计价精度与同步规则</summary>
+        <p>单价显示四舍五入至一位小数，费用计算仍使用完整精度。</p>
+        <p>
+          同步不会覆盖 deepseek-flash 和 deepseek-v4-pro，保留系统内置参考价。
+        </p>
+        <p>
+          内置及 models.dev
+          参考报价以美元为基础，按汇率折算成人民币，可能与供应商人民币挂牌价或实际账单存在差异。费用仅供参考。
+        </p>
+        <p>
+          保存汇率会重新换算参考单价，不修改自定义人民币单价及已计价的历史金额。同步
+          models.dev
+          时会重新获取汇率。需要按实际价格计费，可在下表点击“编辑”填写人民币单价。
+        </p>
+      </details>
       <p v-if="settings?.syncedAt">
         上次同步
         {{ new Date(settings.syncedAt * 1000).toLocaleString("zh-CN") }}
@@ -85,6 +89,7 @@
       {{ error }} <n-button size="small" @click="refresh()">重试</n-button>
     </p>
     <n-modal
+      to=".app-root"
       :show="syncing"
       preset="card"
       aria-label="正在同步模型价格"
@@ -102,7 +107,12 @@
         </div>
       </div>
     </n-modal>
-    <div class="pricing-table-wrap" :aria-busy="loading">
+    <div
+      tabindex="0"
+      aria-label="模型定价列表"
+      class="pricing-table-wrap"
+      :aria-busy="loading"
+    >
       <table aria-label="模型定价表">
         <thead>
           <tr>
@@ -134,7 +144,10 @@
               >
             </td>
           </tr>
-          <tr v-if="!visible.length">
+          <tr v-if="loading">
+            <td colspan="7" role="status">正在读取模型定价…</td>
+          </tr>
+          <tr v-else-if="!visible.length">
             <td colspan="7">暂无匹配的模型定价。</td>
           </tr>
         </tbody>
@@ -157,6 +170,7 @@
       "
     />
     <n-modal
+      to=".app-root"
       :show="!!editing"
       preset="card"
       :title="adding ? '新增模型定价' : '编辑模型定价'"
@@ -170,7 +184,12 @@
         }
       "
     >
-      <form v-if="editing" class="pricing-form" @submit.prevent="save">
+      <form
+        v-if="editing"
+        id="pricing-edit"
+        class="pricing-form"
+        @submit.prevent="save"
+      >
         <label
           >模型 ID<n-input
             v-model:value="editing.model"
@@ -198,10 +217,20 @@
             placeholder="输入非负单价，免费填 0"
         /></label>
         <p v-if="formError" role="alert">{{ formError }}</p>
-        <n-button type="primary" attr-type="submit" :loading="saving"
-          >保存</n-button
-        >
       </form>
+      <template #footer
+        ><div class="template-actions">
+          <n-button :disabled="saving" @click="editing = undefined"
+            >取消</n-button
+          ><n-button
+            type="primary"
+            form="pricing-edit"
+            attr-type="submit"
+            :loading="saving"
+            >保存</n-button
+          >
+        </div></template
+      >
     </n-modal>
   </div>
 </template>
@@ -458,19 +487,28 @@ onMounted(() => {
 }
 .pricing-notice {
   border: 1px solid var(--line);
-  background: var(--rail);
+  background: var(--paper);
   padding: 14px 16px;
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
+}
+.pricing-notice details {
+  margin-top: 10px;
+  font-size: var(--caption);
 }
 .pricing-notice p {
   margin: 5px 0 0;
   font-size: 12px;
   color: var(--muted);
 }
+.pricing-table-wrap :is(th, td):nth-child(n + 3):not(:last-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .pricing-table-wrap {
+  background: var(--paper);
   overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--panel-radius);
 }
 table {
   width: 100%;
@@ -503,8 +541,6 @@ td small {
 .pricing-form {
   display: grid;
   gap: 12px;
-  max-height: calc(100dvh - 160px);
-  overflow: auto;
 }
 .pricing-form label {
   display: grid;

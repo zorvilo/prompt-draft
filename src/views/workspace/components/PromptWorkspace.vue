@@ -4,65 +4,61 @@
       <div class="modification-heading">
         <slot name="heading" />
       </div>
-      <n-button-group aria-label="提示词修改方式">
+      <div class="mode-switch" role="group" aria-label="提示词修改方式">
         <div
           v-for="item in [
             {
               value: 'draft' as const,
               label: '模板优化',
               description:
-                '已经写好提示词，想让 AI 帮你改得更好？选这个。把内容填在左侧，选择模板后生成，右侧就能看到修改后的提示词。',
+                '填写原稿并选择模板，生成后可预览优化稿，或对比修改前后的内容。',
               icon: Columns2,
             },
             {
               value: 'chat' as const,
               label: '连续对话',
-              description:
-                '想边聊边改提示词？选这个。直接告诉 AI 你想改哪里，比如“再简短一点”或“加一个例子”，它会接着上面的内容修改。还没写好提示词，也可以先说说你想做什么。',
+              description: '围绕当前草稿继续提问，或从新的需求开始对话。',
               icon: MessagesSquare,
             },
           ]"
           :key="item.value"
           class="mode-option"
         >
-          <n-button
-            :type="mode === item.value ? 'primary' : 'default'"
-            :aria-pressed="mode === item.value"
-            @click="selectMode(item.value)"
-          >
-            <template #icon
-              ><component :is="item.icon" aria-hidden="true"
-            /></template>
-            {{ item.label }}
-          </n-button>
-          <n-tooltip
-            :delay="250"
-            placement="top"
-            :show="focusedMode === item.value ? true : undefined"
-            :style="{
-              width: '360px',
-              maxWidth: 'calc(100vw - 32px)',
-              boxSizing: 'border-box',
-            }"
-          >
-            <template #trigger>
-              <button
-                type="button"
-                class="mode-help"
-                :aria-label="`${item.label}功能说明`"
-                @focus="focusedMode = item.value"
-                @blur="focusedMode = null"
+          <AppTooltip multiline
+            ><template #trigger
+              ><n-button
+                quaternary
+                :aria-pressed="mode === item.value"
+                @click="selectMode(item.value)"
               >
-                <CircleHelp :size="14" aria-hidden="true" />
-              </button>
-            </template>
-            {{ item.description }}
-          </n-tooltip>
+                <template #icon
+                  ><component :is="item.icon" aria-hidden="true"
+                /></template>
+                {{ item.label }}
+              </n-button> </template
+            >{{ item.description }}</AppTooltip
+          >
         </div>
-      </n-button-group>
+      </div>
     </div>
-
-    <div v-if="mode === 'draft'" class="draft-comparison-panels">
+    <div
+      v-if="mode === 'draft'"
+      class="pane-tabs"
+      role="group"
+      aria-label="选择稿件"
+    >
+      <button :aria-pressed="pane === 'source'" @click="pane = 'source'">
+        原稿 <small>{{ Array.from(before).length }} 字</small>
+      </button>
+      <button :aria-pressed="pane === 'result'" @click="pane = 'result'">
+        优化稿
+      </button>
+    </div>
+    <div
+      v-if="mode === 'draft'"
+      class="draft-comparison-panels"
+      :data-pane="pane"
+    >
       <section class="draft-text-panel">
         <header>
           <h2>原稿</h2>
@@ -72,6 +68,7 @@
           v-model:value="before"
           @keydown="onSubmitKeydown"
           type="textarea"
+          :resizable="false"
           :bordered="false"
           :maxlength="30000"
           :input-props="{
@@ -83,55 +80,67 @@
       <section class="draft-text-panel">
         <header>
           <h2>优化稿</h2>
-        </header>
-        <div class="output-view-toolbar">
-          <n-button-group aria-label="修改结果显示方式"
-            ><n-button
-              v-for="item in [
-                ['preview', '预览'],
-                ['source', '原文'],
-                ['compare', '对比'],
-              ] as const"
-              :key="item[0]"
-              size="tiny"
-              :secondary="display === item[0]"
-              :aria-pressed="display === item[0]"
-              @click="display = item[0]"
-              >{{ item[1] }}</n-button
-            ></n-button-group
-          >
-          <div class="output-file-actions">
-            <n-button
-              size="small"
-              quaternary
-              :disabled="!resultReply || !!request"
-              aria-label="查看优化稿对应的回复"
-              title="查看优化稿对应的回复"
-              @click="viewResultReply"
-              ><template #icon><Eye aria-hidden="true" /></template
-            ></n-button>
+          <div class="output-view-toolbar">
+            <n-button-group aria-label="修改结果显示方式"
+              ><n-button
+                v-for="item in [
+                  ['preview', '预览'],
+                  ['source', '原文'],
+                  ['compare', '对比'],
+                ] as const"
+                :key="item[0]"
+                size="small"
+                quaternary
+                :aria-pressed="display === item[0]"
+                @click="display = item[0]"
+                >{{ item[1] }}</n-button
+              ></n-button-group
+            >
+            <div class="output-file-actions">
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    size="small"
+                    quaternary
+                    :disabled="!resultReply || !!request"
+                    aria-label="查看优化稿对应的回复"
+                    @click="viewResultReply"
+                    ><template #icon
+                      ><Eye
+                        aria-hidden="true" /></template></n-button></template
+                >查看优化稿对应的回复</AppTooltip
+              >
 
-            <n-button
-              size="small"
-              quaternary
-              :disabled="!output"
-              aria-label="复制优化稿"
-              title="复制优化稿"
-              @click="emit('copy', output)"
-              ><template #icon><Copy aria-hidden="true" /></template
-            ></n-button>
-            <slot name="actions" />
-            <n-button
-              size="small"
-              quaternary
-              :disabled="!output"
-              aria-label="放大查看优化稿"
-              title="放大查看优化稿"
-              @click="emit('expand')"
-              ><template #icon><Maximize2 aria-hidden="true" /></template
-            ></n-button>
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    size="small"
+                    quaternary
+                    :disabled="!output"
+                    aria-label="复制优化稿"
+                    @click="emit('copy', output)"
+                    ><template #icon
+                      ><Copy
+                        aria-hidden="true" /></template></n-button></template
+                >复制优化稿</AppTooltip
+              >
+              <slot name="actions" />
+              <AppTooltip
+                ><template #trigger
+                  ><n-button
+                    size="small"
+                    quaternary
+                    :disabled="!output"
+                    aria-label="放大查看优化稿"
+                    @click="emit('expand')"
+                    ><template #icon
+                      ><Maximize2
+                        aria-hidden="true" /></template></n-button></template
+                >放大查看优化稿</AppTooltip
+              >
+            </div>
           </div>
-        </div>
+        </header>
         <div
           v-if="request && !request.text"
           class="optimization-waiting"
@@ -145,6 +154,7 @@
         <div
           v-else-if="request"
           class="modification-output"
+          tabindex="0"
           aria-label="正在生成的优化稿"
           :aria-busy="true"
         >
@@ -168,7 +178,8 @@
           tabindex="0"
           >{{ output }}</pre>
         <div v-else class="modification-empty">
-          生成的结果会显示在这里。<br />修改原稿后可重新生成，也可以切到聊天继续追问。
+          <Columns2 :size="24" aria-hidden="true" /><strong>等待优化</strong
+          ><span>写好原稿，选择模板后点击「确认优化」</span>
         </div>
       </section>
     </div>
@@ -202,15 +213,12 @@
       />
       <div class="modification-composer-tools">
         <slot name="template" /><slot name="models" />
-        <n-tooltip
+        <AppTooltip
+          multiline
           v-if="
             mode === 'chat' && contextUsage && (contextUsage.tokens ?? 0) > 0
           "
-          trigger="hover"
-          :delay="250"
-          :style="{ maxWidth: 'calc(100vw - 32px)' }"
-        >
-          <template #trigger>
+          ><template #trigger>
             <button
               type="button"
               class="context-usage"
@@ -252,46 +260,29 @@
               {{ formatContextTokens(contextTokenBudget) }}</span
             >
           </div>
-        </n-tooltip>
-        <n-button
-          v-if="request"
-          :circle="mode === 'chat'"
-          :class="{
-            'chat-send-button': mode === 'chat',
-            'optimization-action': mode === 'draft',
-          }"
-          type="primary"
-          aria-label="停止生成"
-          @click="emit('cancel')"
-          ><template #icon><Square :size="18" aria-hidden="true" /></template
-          ><span v-if="mode === 'draft'">停止生成</span></n-button
-        ><n-button
-          v-else
-          :circle="mode === 'chat'"
-          :class="{
-            'chat-send-button': mode === 'chat',
-            'optimization-action': mode === 'draft',
-          }"
-          type="primary"
-          :disabled="!canSend"
-          :aria-label="
-            mode === 'chat'
-              ? '发送消息'
-              : draft.result
-                ? '确认优化'
-                : '生成初稿'
-          "
-          :title="
-            mode === 'chat'
-              ? shortcutLabels(sendShortcut).join(' + ') +
-                ' 发送，' +
-                newlineShortcuts.join(' / ') +
-                ' 换行'
-              : '确认优化'
-          "
-          @click="emit('generate')"
-          ><template #icon><ArrowUp :size="18" aria-hidden="true" /></template
-          ><span v-if="mode === 'draft'">确认优化</span></n-button
+        </AppTooltip>
+        <AppTooltip
+          ><template #trigger
+            ><n-button
+              class="submit-action"
+              :circle="mode === 'chat'"
+              :class="{
+                'chat-send-button': mode === 'chat',
+                'optimization-action': mode === 'draft',
+              }"
+              type="primary"
+              :disabled="!request && !canSend"
+              :aria-label="actionLabel"
+              :aria-description="actionHint"
+              @click="request ? emit('cancel') : emit('generate')"
+              ><template #icon
+                ><Square v-if="request" :size="18" aria-hidden="true" /><ArrowUp
+                  v-else
+                  :size="18"
+                  aria-hidden="true" /></template
+              ><span v-if="mode === 'draft'">{{ actionLabel }}</span></n-button
+            > </template
+          >{{ actionHint }}</AppTooltip
         >
       </div>
     </div>
@@ -299,13 +290,13 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import { useChatScroll } from "@/views/workspace/hooks/useChatScroll";
 import type { GenerationRequest } from "@/views/workspace/types";
 import ChatConversation from "./ChatConversation.vue";
 
 import {
   ArrowUp,
-  CircleHelp,
   Columns2,
   Copy,
   Eye,
@@ -314,7 +305,7 @@ import {
   Square,
 } from "lucide-vue-next";
 import { renderMarkdown } from "@/utils/markdown";
-import { NButton, NButtonGroup, NInput, NSpin, NTooltip } from "naive-ui";
+import { NButton, NButtonGroup, NInput, NSpin } from "naive-ui";
 import { computed, nextTick, ref, watch } from "vue";
 import type { Draft, ModificationMode } from "@/api/desktop";
 import {
@@ -353,7 +344,7 @@ const emit = defineEmits<{
   expand: [];
   cancel: [];
 }>();
-const focusedMode = ref<ModificationMode | null>(null);
+
 const mode = computed(() => draft.value.dialogue?.mode ?? "draft");
 const output = computed(() => draft.value.result);
 const messages = computed(() => draft.value.messages);
@@ -375,6 +366,16 @@ const before = computed({
     draft.value.source = value;
   },
 });
+const pane = ref<"source" | "result">(props.request ? "result" : "source");
+watch(
+  () => !!props.request,
+  (active) => {
+    if (mode.value === "draft") {
+      if (active) pane.value = "result";
+      else if (!draft.value.result) pane.value = "source";
+    }
+  },
+);
 const display = ref<"preview" | "source" | "compare">("preview");
 const render = renderMarkdown;
 const canSend = computed(
@@ -393,6 +394,17 @@ const newlineShortcuts = computed(
       defaultShortcuts.newline,
       defaultShortcuts.newlineAlternate,
     ],
+);
+const actionLabel = computed(() =>
+  props.request ? "停止生成" : mode.value === "chat" ? "发送消息" : "确认优化",
+);
+const actionHint = computed(() =>
+  props.request
+    ? actionLabel.value
+    : shortcutLabels(sendShortcut.value).join(" + ") +
+      (mode.value === "chat" ? " 发送，" : " 优化，") +
+      newlineShortcuts.value.join(" / ") +
+      " 换行",
 );
 async function onSubmitKeydown(event: KeyboardEvent) {
   const binding = shortcutFromEvent(event);
@@ -440,6 +452,7 @@ async function viewResultReply() {
 watch(
   () => draft.value.id,
   () => {
+    pane.value = props.request ? "result" : "source";
     display.value = "preview";
   },
 );

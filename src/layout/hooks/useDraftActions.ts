@@ -21,11 +21,11 @@ import {
 import { computed, h, ref } from "vue";
 
 import { useConfirmDialog } from "@/components/useConfirmDialog";
-import type { Utility } from "@/router/routes";
+
 import type { Ref, WritableComputedRef } from "vue";
 export function useDraftActions(
   workspace: ReturnType<typeof useWorkspace>,
-  utilities: WritableComputedRef<Utility | undefined>,
+  enterWorkspace: () => Promise<boolean>,
   showLibrary: Ref<boolean>,
   expandedProjects: WritableComputedRef<string[]>,
   cancel: (id?: string) => Promise<void>,
@@ -34,14 +34,14 @@ export function useDraftActions(
   const dialog = useDialog();
   const message = useMessage();
   const confirm = useConfirmDialog();
-  function create(projectId?: string) {
-    utilities.value = undefined;
+  async function create(projectId?: string) {
+    if (!(await enterWorkspace())) return;
     newDraft(projectId);
     showLibrary.value = false;
   }
 
-  function loadDraft(id: string) {
-    utilities.value = undefined;
+  async function loadDraft(id: string) {
+    if (!(await enterWorkspace())) return;
     openDraft(id);
     showLibrary.value = false;
   }
@@ -335,10 +335,12 @@ export function useDraftActions(
     });
   }
 
-  function copyDraft(item: NonNullable<typeof draft.value>) {
+  async function copyDraft(item: NonNullable<typeof draft.value>) {
+    if (!(await enterWorkspace())) return;
     const copy = duplicateDraft(item);
     data.value.drafts.push(copy);
-    loadDraft(copy.id);
+    openDraft(copy.id);
+    showLibrary.value = false;
     message.success("已创建草稿副本");
   }
 

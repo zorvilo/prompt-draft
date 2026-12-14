@@ -6,7 +6,9 @@
       aria-label="供应商"
     >
       <div class="provider-toolbar">
-        <h2>供应商</h2>
+        <h2>
+          供应商 <small class="muted">{{ configured.length }}</small>
+        </h2>
         <n-button
           type="primary"
           :disabled="!!testingProvider"
@@ -32,17 +34,19 @@
               ><small>{{ item.model || "OpenAI 兼容接口" }}</small></span
             >
             <div class="provider-record-actions">
-              <n-button
-                size="small"
-                :disabled="item.isDefault || configured.length === 1"
-                @click="setDefaultProfile(item.id)"
+              <span
+                class="status-label"
+                v-if="item.isDefault || configured.length === 1"
+                >默认供应商</span
               >
-                {{
-                  item.isDefault || configured.length === 1
-                    ? "默认供应商"
-                    : "设为默认"
-                }}
-              </n-button>
+              <n-button
+                v-else
+                size="small"
+                quaternary
+                :disabled="!!testingProvider"
+                @click="setDefaultProfile(item.id)"
+                >设为默认</n-button
+              >
               <n-button
                 size="small"
                 :disabled="!!testingProvider"
@@ -77,7 +81,7 @@
     <section v-else-if="!profile" class="provider-list" aria-label="选择预设">
       <div class="provider-toolbar">
         <h2>选择供应商预设</h2>
-        <n-button quaternary @click="closeForm"
+        <n-button quaternary @click="cancelForm"
           ><template #icon><ArrowLeft aria-hidden="true" /></template
           >返回供应商</n-button
         >
@@ -125,7 +129,7 @@
         <n-button
           quaternary
           :disabled="busy || fetchingModels"
-          @click="profile = undefined"
+          @click="backToPresets"
         >
           <template #icon><ArrowLeft aria-hidden="true" /></template
           >{{ adding ? "返回预设" : "返回供应商" }}
@@ -147,7 +151,7 @@
           quaternary
           size="small"
           :disabled="busy || fetchingModels"
-          @click="profile = undefined"
+          @click="backToPresets"
           >更换</n-button
         >
       </div>
@@ -232,13 +236,14 @@
       </n-form>
       <div class="provider-actions">
         <n-button
+          v-if="hasKey"
           text
-          :disabled="busy || fetchingModels || !hasKey"
+          :disabled="busy || fetchingModels"
           @click="run('clear')"
           >清除密钥</n-button
         >
-        <n-space justify="end">
-          <n-button :disabled="busy || fetchingModels" @click="closeForm"
+        <n-space justify="end" style="margin-left: auto">
+          <n-button :disabled="busy || fetchingModels" @click="cancelForm"
             >取消</n-button
           >
           <n-button
@@ -272,6 +277,8 @@ import {
 } from "lucide-vue-next";
 import { NButton, NForm, NFormItem, NInput, NSelect, NSpace } from "naive-ui";
 
+import { useDiscardChanges } from "@/layout/hooks/useDiscardChanges";
+import { onBeforeRouteLeave } from "vue-router";
 import { modelsFor } from "@/config/modelPresets";
 
 import { useWorkspaceContext } from "@/layout/hooks/workspaceContext";
@@ -298,4 +305,12 @@ const {
   refreshModels,
   run,
 } = useProviderForm();
+const canLeave = useDiscardChanges(profile, busy, () => !!key.value);
+onBeforeRouteLeave(canLeave);
+async function backToPresets() {
+  if (await canLeave()) profile.value = undefined;
+}
+async function cancelForm() {
+  if (await canLeave()) closeForm();
+}
 </script>

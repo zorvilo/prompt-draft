@@ -2,6 +2,8 @@
   <n-modal
     v-model:show="showUpdateDialog"
     preset="card"
+    to=".app-root"
+    class="update-dialog"
     :title="`发现新版本 ${updateInfo?.version ?? ''}`"
     style="width: 560px; max-width: calc(100vw - 32px)"
     :closable="!updateBusy"
@@ -16,6 +18,8 @@
       <div
         v-if="updateInfo.notes"
         class="app-update-notes markdown-body"
+        tabindex="0"
+        aria-label="更新说明"
         v-html="renderMarkdown(updateInfo.notes)"
       />
       <n-progress

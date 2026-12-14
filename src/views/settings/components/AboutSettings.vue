@@ -23,9 +23,24 @@
           size="small"
           :loading="updateBusy && updateStage === 'check'"
           :disabled="updateBusy"
-          @click="checkUpdate()"
-          ><template #icon><RefreshCw :size="15" aria-hidden="true" /></template
-          >{{ updateError ? "重试检查" : "重新检查" }}</n-button
+          @click="
+            updateInfo?.downloaded ? (showUpdateDialog = true) : checkUpdate()
+          "
+          ><template #icon
+            ><Download
+              v-if="updateInfo?.downloaded"
+              :size="15"
+              aria-hidden="true" /><RefreshCw
+              v-else
+              :size="15"
+              aria-hidden="true" /></template
+          >{{
+            updateInfo?.downloaded
+              ? "准备安装"
+              : updateError
+                ? "重试检查"
+                : "重新检查"
+          }}</n-button
         >
       </div>
       <p
@@ -80,7 +95,7 @@
           <p>刘涵宇 · 开发者，欢迎交流使用建议。</p>
         </div>
         <div class="about-contact-details">
-          <n-tooltip :delay="250" placement="top">
+          <AppTooltip>
             <template #trigger>
               <n-button
                 class="about-contact"
@@ -105,7 +120,7 @@
               </n-button>
             </template>
             点击复制 QQ 号
-          </n-tooltip>
+          </AppTooltip>
         </div>
       </section>
     </div>
@@ -141,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import AppTooltip from "@/components/AppTooltip.vue";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import {
   CircleAlert,
@@ -155,7 +171,6 @@ import {
   NRadioButton,
   NRadioGroup,
   NSpace,
-  NTooltip,
   useMessage,
 } from "naive-ui";
 import { computed, ref } from "vue";
@@ -169,6 +184,7 @@ import { onMounted } from "vue";
 const { data, appUpdate } = useWorkspaceContext();
 const {
   updateInfo,
+  showUpdateDialog,
   updateBusy,
   updateStage,
   updateError,
