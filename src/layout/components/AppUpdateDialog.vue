@@ -9,9 +9,15 @@
     :close-on-esc="!updateBusy"
   >
     <div v-if="updateInfo" class="update-dialog-content">
-      <p v-if="updateInfo.notes" class="app-update-notes">
-        {{ updateInfo.notes }}
+      <p class="update-dialog-date">
+        发布时间：{{ publishedAt || "未提供"
+        }}<span v-if="publishedAt">（本地时间）</span>
       </p>
+      <div
+        v-if="updateInfo.notes"
+        class="app-update-notes markdown-body"
+        v-html="renderMarkdown(updateInfo.notes)"
+      />
       <n-progress
         v-if="updateBusy && updateStage === 'download'"
         type="line"
@@ -83,6 +89,8 @@ import {
   NSpace,
 } from "naive-ui";
 import type { AppUpdate } from "@/layout/hooks/useAppUpdate";
+import { computed } from "vue";
+import { renderMarkdown } from "@/utils/markdown";
 const props = defineProps<{ updater: AppUpdate }>();
 const {
   updateInfo,
@@ -96,4 +104,20 @@ const {
   downloadUpdate,
   installUpdate,
 } = props.updater;
+const publishedAt = computed(() => {
+  const timestamp = updateInfo.value?.publishedAt;
+  if (timestamp == null) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(date)
+    .replaceAll("/", "-");
+});
 </script>

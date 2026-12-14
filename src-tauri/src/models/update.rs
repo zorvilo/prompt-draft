@@ -3,6 +3,7 @@
 pub struct AvailableUpdate {
     pub(crate) version: String,
     pub(crate) notes: Option<String>,
+    pub(crate) published_at: Option<i64>,
     pub(crate) downloaded: bool,
 }
 

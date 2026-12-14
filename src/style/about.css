@@ -102,11 +102,31 @@
   gap: 20px;
 }
 .update-dialog-content .app-update-notes {
-  white-space: pre-wrap;
   max-height: min(45vh, 360px);
   overflow-y: auto;
   overflow-wrap: anywhere;
   margin: 0;
+}
+.update-dialog-date {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.app-update-notes :is(h1, h2, h3, h4, h5, h6) {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.app-update-notes > :first-child {
+  margin-top: 0;
+}
+.app-update-notes :is(ul, ol) {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+.app-update-notes li + li {
+  margin-top: 4px;
 }
 
 .about-update-error {

@@ -17,6 +17,7 @@ pub async fn check_update(
             return Ok(Some(AvailableUpdate {
                 version: update.version.clone(),
                 notes: update.body.clone(),
+                published_at: update.date.map(|date| date.unix_timestamp() * 1000),
                 downloaded: true,
             }));
         }
@@ -32,6 +33,7 @@ pub async fn check_update(
     let info = found.as_ref().map(|update| AvailableUpdate {
         version: update.version.clone(),
         notes: update.body.clone(),
+        published_at: update.date.map(|date| date.unix_timestamp() * 1000),
         downloaded: false,
     });
     *slot = found.map(|update| (update, None));

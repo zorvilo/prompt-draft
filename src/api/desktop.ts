@@ -194,6 +194,7 @@ export type ModelsDevEntry = {
 export interface AvailableUpdate {
   version: string;
   notes?: string;
+  publishedAt?: number | null;
   downloaded: boolean;
 }
 export interface SupportInfo {
